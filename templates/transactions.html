@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Transactions | BIT Tracker{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <p class="eyebrow">Ledger activity</p>
+        <h1>Transactions</h1>
+    </div>
+</header>
+
+<section class="panel">
+    <form class="inline-form" method="get">
+        <label>Address
+            <input type="text" name="address" value="{{ address_filter }}" placeholder="Exact address">
+        </label>
+        <label>Status
+            <select name="confirmed">
+                <option value="">All</option>
+                <option value="true" {% if confirmed_filter == "true" %}selected{% endif %}>Confirmed</option>
+                <option value="false" {% if confirmed_filter == "false" %}selected{% endif %}>Mempool</option>
+            </select>
+        </label>
+        <label>Rows
+            <select name="per_page">
+                {% for size in [25, 50, 100, 200] %}
+                <option value="{{ size }}" {% if per_page == size %}selected{% endif %}>{{ size }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit">Apply</button>
+        <a class="button secondary" href="/transactions">Clear</a>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Transaction</th>
+                    <th>Timestamp</th>
+                    <th>Status</th>
+                    <th>Fee</th>
+                    <th>Size</th>
+                    <th>Output</th>
+                    <th>Source</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                <tr>
+                    <td><a href="/tx/{{ tx.txid }}"><code>{{ tx.txid[:22] }}...</code></a></td>
+                    <td>{{ tx.timestamp|datetime }}</td>
+                    <td><span class="tag">{{ "Confirmed" if tx.confirmed else "Mempool" }}</span></td>
+                    <td>{{ tx.fee_sat or 0 }} sat</td>
+                    <td>{{ tx.size or 0 }} bytes</td>
+                    <td>{{ tx.total_output_sat|btc }} BTC</td>
+                    <td>{{ tx.source }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7">No transactions found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% set total_pages = (total + per_page - 1) // per_page %}
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% for page_num in range(1, total_pages + 1) %}
+        <a class="{% if page_num == page %}active{% endif %}" href="?page={{ page_num }}&per_page={{ per_page }}&address={{ address_filter }}&confirmed={{ confirmed_filter }}">{{ page_num }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Address | BIT Tracker{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <p class="eyebrow">Target address</p>
+        <h1>{{ target.label if target and target.label else address[:28] }}</h1>
+        <p class="mono-line">{{ address }}</p>
+    </div>
+    <form method="post" action="/targets/{{ address }}/refresh">
+        <button type="submit">Refresh target</button>
+    </form>
+</header>
+
+<section class="metrics">
+    <article><strong>{{ stats.transaction_count }}</strong><span>Transactions</span></article>
+    <article><strong>{{ stats.total_received_sat|btc }}</strong><span>BTC received</span></article>
+    <article><strong>{{ stats.total_sent_sat|btc }}</strong><span>BTC sent</span></article>
+    <article><strong>{{ stats.balance_sat|btc }}</strong><span>Observed balance</span></article>
+</section>
+
+<section class="grid two">
+    <div class="panel">
+        <div class="panel-title"><h2>Relationship Graph</h2><a href="/graph?address={{ address }}">Open graph</a></div>
+        <div id="address-graph" class="graph small"></div>
+    </div>
+    <div class="panel">
+        <div class="panel-title"><h2>Target Notes</h2></div>
+        <p>{{ target.notes if target and target.notes else "No internal notes registered." }}</p>
+        <p class="muted">Last checked: {{ target.last_checked_at|datetime if target else "-" }}</p>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-title"><h2>Transactions</h2></div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Transaction</th><th>Direction</th><th>Amount</th><th>Timestamp</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for row in transactions %}
+            <tr>
+                <td><a href="/tx/{{ row.txid }}"><code>{{ row.txid[:22] }}...</code></a></td>
+                <td>{{ row.direction }}</td>
+                <td>{{ row.value_sat|btc }} BTC</td>
+                <td>{{ row.timestamp|datetime }}</td>
+                <td>{{ "Confirmed" if row.confirmed else "Mempool" }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No transactions are stored for this address yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/graph.js') }}"></script>
+<script>
+loadRelationshipGraph("address-graph", "/api/graph?address={{ address }}&limit=120");
+</script>
+{% endblock %}

@@ -1,0 +1,7 @@
+requests
+flask
+pandas
+numpy
+plotly
+sqlalchemy
+python-dotenv

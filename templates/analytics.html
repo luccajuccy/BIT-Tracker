@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Analytics | BIT Tracker{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <p class="eyebrow">Statistical monitoring</p>
+        <h1>Analytics</h1>
+    </div>
+</header>
+
+<section class="metrics">
+    <article><strong>{{ analysis.total_transactions }}</strong><span>Window transactions</span></article>
+    <article><strong>{{ analysis.outlier_count }}</strong><span>Fee outliers</span></article>
+    <article><strong>{{ analysis.large_transaction_count }}</strong><span>High value</span></article>
+    <article><strong>{{ "%.2f"|format(analysis.avg_fee) }}</strong><span>Average fee sat</span></article>
+    <article><strong>{{ "%.2f"|format(analysis.avg_size) }}</strong><span>Average bytes</span></article>
+</section>
+
+<section class="panel">
+    <div id="fee-chart" class="chart"></div>
+</section>
+
+<section class="grid two">
+    <div class="panel"><div id="size-chart" class="chart"></div></div>
+    <div class="panel"><div id="volume-chart" class="chart"></div></div>
+</section>
+
+<section class="grid two">
+    <div class="panel">
+        <div class="panel-title"><h2>Fee Outliers</h2></div>
+        <div class="list">
+            {% for tx in analysis.fee_outliers %}
+            <a class="list-item" href="/tx/{{ tx.txid }}"><code>{{ tx.txid[:18] }}...</code><span>{{ tx.fee_sat }} sat</span></a>
+            {% else %}
+            <p class="muted">No fee outliers in the selected window.</p>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-title"><h2>High Value</h2></div>
+        <div class="list">
+            {% for tx in analysis.high_value %}
+            <a class="list-item" href="/tx/{{ tx.txid }}"><code>{{ tx.txid[:18] }}...</code><span>{{ "%.8f"|format(tx.volume_btc) }} BTC</span></a>
+            {% else %}
+            <p class="muted">No high-value transaction in the selected window.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const config = {responsive: true, displaylogo: false};
+{% if charts.fee %}Plotly.newPlot("fee-chart", {{ charts.fee|safe }}.data, {{ charts.fee|safe }}.layout, config);{% endif %}
+{% if charts.size %}Plotly.newPlot("size-chart", {{ charts.size|safe }}.data, {{ charts.size|safe }}.layout, config);{% endif %}
+{% if charts.volume %}Plotly.newPlot("volume-chart", {{ charts.volume|safe }}.data, {{ charts.volume|safe }}.layout, config);{% endif %}
+</script>
+{% endblock %}

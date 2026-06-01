@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Transaction | BIT Tracker{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <p class="eyebrow">Transaction detail</p>
+        <h1>{{ tx.txid[:24] }}...</h1>
+    </div>
+    <a class="button secondary" href="https://mempool.space/tx/{{ tx.txid }}" target="_blank" rel="noopener">mempool.space</a>
+</header>
+
+<section class="metrics">
+    <article><strong>{{ tx.fee_sat or 0 }}</strong><span>Fee sat</span></article>
+    <article><strong>{{ tx.size or 0 }}</strong><span>Bytes</span></article>
+    <article><strong>{{ tx.total_input_sat|btc }}</strong><span>BTC input</span></article>
+    <article><strong>{{ tx.total_output_sat|btc }}</strong><span>BTC output</span></article>
+    <article><strong>{{ "Confirmed" if tx.confirmed else "Mempool" }}</strong><span>Status</span></article>
+</section>
+
+<section class="panel">
+    <div class="panel-title"><h2>Address Relations</h2></div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Address</th><th>Direction</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for row in relations %}
+            <tr>
+                <td><a href="/address/{{ row.address }}"><code>{{ row.address }}</code></a></td>
+                <td>{{ row.direction }}</td>
+                <td>{{ row.value_sat|btc }} BTC</td>
+                <td>{{ "Confirmed" if row.confirmed else "Mempool" }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No address relations stored.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-title"><h2>Raw Payload</h2></div>
+    <pre>{{ tx.raw_json or "{}" }}</pre>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Graph | BIT Tracker{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <p class="eyebrow">Relationship discovery</p>
+        <h1>Transaction Graph</h1>
+    </div>
+    <form class="inline-form" method="get">
+        <input name="address" value="{{ focus_address or '' }}" placeholder="Focus address">
+        <button type="submit">Focus</button>
+        <a class="button secondary" href="/graph">Reset</a>
+    </form>
+</header>
+
+<section class="panel">
+    <div id="relationship-graph" class="graph"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/graph.js') }}"></script>
+<script>
+const graphUrl = "/api/graph?limit=350{% if focus_address %}&address={{ focus_address }}{% endif %}";
+loadRelationshipGraph("relationship-graph", graphUrl);
+</script>
+{% endblock %}
